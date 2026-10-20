@@ -10,7 +10,7 @@
 | 嘉楠 K230 CyberCAM | UART | `/dev/ttyS7` | `115200 8N1` |
 | DL-20 蓝牙透传 | USB 转串口 | `/dev/bt_serial` | `115200 8N1` |
 | Intel T265 | USB 3.0 | RealSense 设备 | USB |
-| 投放舵机 | PWM | PWM chip 0 / channel 0 | 参考 `config.json` |
+| 投放舵机 | PWM | `pwmchip0/pwm0`，物理 Pin 32 | 50 Hz，180° 锁定 / 0° 释放 |
 | 镭神 N10P（可选） | USB 转串口 | `/dev/radar` | 按雷达驱动配置 |
 
 RDK X5 40-Pin 参考连接（来自仓库硬件文档）：
@@ -51,16 +51,14 @@ CH340 克隆芯片没有序列号，换同型号线材后可能撞 ID，需要�
 - RDK X5 与树莓派 4B 均按 5V 3A 额定供电设计。
 - 上电前检查极性、杜邦线锁扣与舵机机械行程。
 
-## 5. 两处需要核对的资料差异
+## 5. 串口与引脚口径
 
-仓库当前存在两处文档与代码不一致，接线时请以实机和当前配置为准，并建议在仓库中校正：
+仓库文档已与代码对齐（2026-10-20 订正）：
 
-| 项目 | 仓库硬件文档 | 当前代码/配置 |
-| --- | --- | --- |
-| 飞控串口 | `/dev/ttyS1`，`115200` | `auto_start.py` 默认 `/dev/ttyS6`，`460800` |
-| 投放舵机引脚 | Pin 33 | `config.json` 的 `physical_pin: 32` |
+- 飞控串口默认 `/dev/ttyS6`，`460800 8N1`；可用 `DRONE_FC_PORT` 覆盖。部分系统镜像的 UART 编号可能不同，以板端 `ls -l /dev/ttyS*` 实际枚举为准。
+- 投放舵机：RDK X5 `pwmchip0/pwm0`，物理 **Pin 32**，50 Hz；锁定 180°、释放 0°，以 `gpio_servo.py` 与 `config.json` 为准。
 
-飞控串口速率以 `自研系统/02_机载上位机/competition_2026_d/auto_start.py` 与 `basic/README.md` 的 `460800` 为准；引脚以板端实测为准。改线后请同步更新 `10_文档/hardware/README.md`，避免下一个人踩同一个坑。
+如果换板、换系统镜像或改线，先确认设备名与引脚，再同步更新 `10_文档/hardware/README.md`。
 
 ## 6. 台架测试建议
 
