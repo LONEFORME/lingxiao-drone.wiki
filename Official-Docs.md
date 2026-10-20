@@ -1,0 +1,62 @@
+# 官方文档索引（ANO_LX）
+
+> 官方 Wiki：[gitee.com/anotc/AnoLX/wikis/Home](https://gitee.com/anotc/AnoLX/wikis/Home)
+> 官方 Wiki 是**平台级权威**，覆盖 ANO_LX 的硬件、校准、解锁、飞行模式、保护功能、调参和 `0-FcSource` 源码解析。本页只做索引与本项目差异提示，不复制官方全文。
+> 官方页面最后同步：2026-09-20。
+
+## 1. 按目标查
+
+| 我想… | 官方页面 |
+| --- | --- |
+| 第一次接触凌霄 | [新手入门路线图](https://gitee.com/anotc/AnoLX/wikis/00-新手入门/新手入门路线图) · [名词速查表](https://gitee.com/anotc/AnoLX/wikis/00-新手入门/名词速查表) · [从零到首飞教程](https://gitee.com/anotc/AnoLX/wikis/00-新手入门/从零到首飞教程) · [新手常见问题 FAQ](https://gitee.com/anotc/AnoLX/wikis/00-新手入门/新手常见问题FAQ) |
+| 查接线与引脚 | [硬件组成](https://gitee.com/anotc/AnoLX/wikis/02-硬件指南/硬件组成) · [接口定义](https://gitee.com/anotc/AnoLX/wikis/02-硬件指南/接口定义) |
+| 安全注意事项 | [安全注意事项](https://gitee.com/anotc/AnoLX/wikis/03-快速上手/安全注意事项) |
+| 校准与遥控器 | [传感器校准](https://gitee.com/anotc/AnoLX/wikis/03-快速上手/传感器校准) · [配件连接与遥控器配置](https://gitee.com/anotc/AnoLX/wikis/03-快速上手/配件连接与遥控器配置) |
+| 解锁与飞行模式 | [解锁上锁与校准手势](https://gitee.com/anotc/AnoLX/wikis/04-飞行操作/解锁上锁与校准手势) · [飞行模式与切换](https://gitee.com/anotc/AnoLX/wikis/04-飞行操作/飞行模式与切换) |
+| 保护与起降 | [保护功能](https://gitee.com/anotc/AnoLX/wikis/04-飞行操作/保护功能) · [一键起飞与降落](https://gitee.com/anotc/AnoLX/wikis/04-飞行操作/一键起飞与降落) |
+| 灯光 / 坐标 / 调参 | [LED 灯光指示](https://gitee.com/anotc/AnoLX/wikis/05-参考/LED灯光指示) · [匿名坐标系](https://gitee.com/anotc/AnoLX/wikis/05-参考/匿名坐标系) · [单参数调参](https://gitee.com/anotc/AnoLX/wikis/05-参考/单参数调参) |
+| 源码与二次开发 | [源码总览与架构](https://gitee.com/anotc/AnoLX/wikis/06-源码解析/源码总览与架构) · [通信架构与 AnoPTv8](https://gitee.com/anotc/AnoLX/wikis/06-源码解析/通信架构与AnoPTv8协议) · [与凌霄 IMU 的数据交互](https://gitee.com/anotc/AnoLX/wikis/06-源码解析/与凌霄IMU的数据交互) · [二次开发指南](https://gitee.com/anotc/AnoLX/wikis/06-源码解析/二次开发指南) |
+
+## 2. 官方新手三铁律
+
+1. **不装桨调试**。
+2. **确认 CH5 / 通道定义**：官方 `0-FcSource` 固件中 CH5 是紧急停机，飞行中必须保持最低档。
+3. **先开遥控器再上电**；落地后先关飞机，再关遥控器。
+
+## 3. 官方安全要点
+
+- 重心在机架中心；有负载时，负载应在机架中心的垂直方向上。
+- GPS / 指南针远离其他电子设备；接收机天线朝下、无遮挡；数传与接收天线尽量呈 90°，不要平行。
+- 图传设备离主控尽量 >25 cm，避免天线干扰。
+- 固件升级/调试时断开电调与电池，或移除全部桨叶。
+- **更新源码/固件后清空参数、恢复默认 PID，并重新校准所有传感器。**
+- 油门失控保护位置不要设在 50% 以上。
+- 正常飞行中避免摇杆打到“内八/外八”，否则可能触发紧急上锁。
+- 低电压保护触发后尽快降落，不要把它当娱乐。
+- 使用多旋翼专用电调（一般不带 BEC）；旧式固定翼电调可能出现无规律抖动甚至炸机。
+- 官方推荐低压阈值（单节）：**3.7 V 报警 / 3.6 V 返航 / 3.5 V 降落**；按你的电池和机型配置，不要照抄。
+
+## 4. 与本项目的关键差异
+
+| 事项 | 官方 `0-FcSource` | 本项目 |
+| --- | --- | --- |
+| 架构 | 双 MCU：凌霄 IMU 跑姿态/控制；飞控 MCU 采集传感器，经 **AnoPTv8** 与 IMU 交互 | 同一平台；自研飞控 MCU 仍是输入输出主程序，控制律在 IMU 核 |
+| CH5 | **紧急停机**，飞行中必须保持最低档 | 项目记录中自研固件把 CH5 改为**定点模式**；飞行前必须以当前烧录固件为准，不要照搬官方 |
+| 模式切换 | 本仓库固件改为 **CH6** | 以当前遥控器与固件配置为准 |
+| 定位/返航 | 可选 GPS；有 GPS 时失控返航，无 GPS 时自动降落 | 本项目用 **T265 VIO**；官方 GPS 返航逻辑不直接适用 |
+| 地面站 | 匿名助手 AnoAssistant | 本项目 PySide6 只读遥测地面站（见 [[Ground-Station]]） |
+| 空地链路 | 官方 Wiki 不涉及 | 本项目无人机 ↔ 小车/地面站用 **DCP v1**（蓝牙） |
+| 飞控 ↔ IMU | AnoPTv8 | 同一链路；自研代码中体现为 `0x41` 实时控制帧 |
+
+> **CH5/CH6 是安全关键差异。** 换固件、换遥控器、换机型后，必须重新确认通道映射、失控保护和紧急停机方式。仓库本身没有额外的硬件急停开关说明。
+
+## 5. 使用建议
+
+- **平台级问题**（接线、校准、解锁、保护、通道、源码架构）先查官方 Wiki。
+- **项目级问题**（任务状态机、DCP v1、T265、PySide6 地面站、启动门禁）查本 Wiki。
+- 两者冲突时：**平台行为以官方为准，项目参数以代码/`config.json` 为准**。
+- 官方页面明确标注了“本仓库固件差异”（如 CH5/CH6），遇到这类标注不要跳过。
+
+---
+
+上一篇：[[FAQ]] · **回到：[[Home]]**

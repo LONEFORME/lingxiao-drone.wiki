@@ -12,6 +12,10 @@
 
 ---
 
+**参考**
+
+- [[Official-Docs]]
+- [官方 Wiki](https://gitee.com/anotc/AnoLX/wikis/Home)
 - [仓库源码](https://github.com/LONEFORME/lingxiao-drone)
 - [官方资料](https://github.com/LONEFORME/lingxiao-drone/tree/main/官方资料)
 - [自研系统](https://github.com/LONEFORME/lingxiao-drone/tree/main/自研系统)

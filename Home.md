@@ -19,6 +19,7 @@
 | 看任务一 / 任务二流程 | [[Flight-Procedures]] |
 | 启动门禁、串口、设备报错 | [[Troubleshooting]] |
 | 控制律、IMU 版本、许可证 | [[FAQ]] |
+| 查官方平台手册、校准、源码解析 | [[Official-Docs]] |
 
 ## 首次使用推荐顺序
 
@@ -30,6 +31,8 @@
 6. [[Flight-Procedures]] —— 任务一 / 任务二流程
 7. [[Troubleshooting]] —— 常见故障排查
 8. [[FAQ]] —— 控制律、版本、定位方案、许可证
+
+> 平台本身的接线、校准、解锁、保护、源码解析：[[Official-Docs]]（官方 Wiki 索引）。
 
 ## 系统一览
 
@@ -45,13 +48,15 @@
 
 ## 三条硬约束
 
-1. **控制律不在这个仓库里。** 姿态/位置闭环在匿名 IMU 核固件中，固件不公开；`FcSrc` 只是输入输出主程序。
+1. **控制律不在这个仓库里。** 姿态/位置闭环在匿名 IMU 核固件中，固件不公开；飞控 MCU 通过 AnoPTv8 协议（自研代码中为 `0x41` 实时控制帧）与 IMU 交互，`FcSrc` 只是输入输出主程序。
 2. **IMU 固件 119 版本以上使用新版控制帧**，上位机与飞控固件版本必须协同。
 3. **飞控链路默认 `460800`**（代码 `auto_start.py` 与 `basic/README.md` 为准）；机载 K230、蓝牙透传为 `115200`；地面站 DL-20 链路为 `9600`。改串口前先读 [DCP v1 协议](https://github.com/LONEFORME/lingxiao-drone/blob/main/自研系统/08_协议与规范/communication_protocol.md)。
 
 ## 文档约定
 
 - 路径按 2026-10 重构后的编号目录（`01_` ~ `11_`）；旧版 clone 去掉数字前缀。
+- 官方 Wiki 讲 ANO_LX 平台本身；本 Wiki 讲 2026-D 自研系统。平台行为以官方为准，项目参数以代码/`config.json` 为准。
+- **CH5/CH6 通道定义两者不同**：官方固件 CH5 是紧急停机，自研固件记录中 CH5 改为定点模式。飞行前务必确认当前固件，见 [[Pre-Flight-Checklist]]。
 - 文档与代码冲突时，**以代码、`config.json` 和实机测试为准**，并在仓库中订正文档。
 - 飞控串口默认 `/dev/ttyS6`，可用 `DRONE_FC_PORT` 覆盖；部分系统镜像的 UART 编号可能不同。
 - 这页只做操作向导，不替代官方手册和现场安全评估。
@@ -63,7 +68,8 @@
 - [官方资料](https://github.com/LONEFORME/lingxiao-drone/tree/main/官方资料)
 - [设计报告（脱敏）](https://github.com/LONEFORME/lingxiao-drone/blob/main/自研系统/10_文档/EDC-2026-D-Report.md)
 - [答辩 FAQ](https://github.com/LONEFORME/lingxiao-drone/blob/main/自研系统/10_文档/competition_faq.md)
+- [官方 Wiki](https://gitee.com/anotc/AnoLX/wikis/Home)
 
 ---
 
-**开始阅读 → [[Quick-Start]]**
+**开始阅读 → [[Quick-Start]]** · 官方平台文档 → [[Official-Docs]]

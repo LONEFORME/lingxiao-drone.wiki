@@ -8,6 +8,8 @@
 2. **串口别名与设备**：`/dev/ttyS6`、`/dev/ttyS7`、`/dev/bt_serial`、`/dev/radar`、`/dev/front_cam` 是否都在。
 3. **日志**：机载 `competition_2026_d/logs/`、地面站 `logs/`、`journalctl -u competition-2026-d-autostart.service`。
 
+> 换过固件或遥控器时，先确认 CH5/CH6 通道映射与紧急停机方式：官方固件 CH5 是急停，自研固件记录中 CH5 改为定点模式。见 [[Official-Docs]]。
+
 ## 1. 启动门禁失败
 
 | 现象 | 先检查 | 常见原因 |
