@@ -78,6 +78,8 @@
 
 > **关于“上锁/停桨”与“CH8 急停”**：自研 `User_Task.c` 的 `UserTask_OneKeyCmd()` 在 CH8 >1700（含 2000）时调 `FC_Lock()` 并清零 PWM，这是**任务级急停**；内外八上锁（`LX_FC_State.c`，保持 300ms）是 **disarm**。两者都能停桨，但都不是独立硬件 Kill Switch；CH8 急停还依赖任务调度与 IMU 回报。
 
+> **可靠性差异**：CH8 分支是在任务层把 `pwm_to_esc.m1..m4` **清零一次**；但 `pwm_to_esc` 会被 IMU 的 `0x20` 帧每帧刷新（`ANO_DT_LX.c:164-173`）。因此持续停转依赖 `FC_Lock()` 成功、IMU 回报 `unlock_sta=0` 后 `ESC_Output()` 全量清零。官方 CH5 是在 `ESC_Output()` 每个周期强制覆盖 8 路，不依赖任务层或 IMU 帧。两者最终都是 1000 µs，但可靠性不同。
+
 ## 5. 使用建议
 
 - **平台级问题**（接线、校准、解锁、保护、通道、源码架构）先查官方 Wiki。
