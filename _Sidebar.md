@@ -2,10 +2,11 @@
 
 - [[Home]]
 - [[Quick-Start]]
+- [[Build-and-Flash]]
 - [[Hardware-and-Wiring]]
+- [[Ground-Station]]
 - [[Pre-Flight-Checklist]]
 - [[Flight-Procedures]]
-- [[Ground-Station]]
 - [[Troubleshooting]]
 - [[FAQ]]
 

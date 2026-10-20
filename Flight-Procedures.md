@@ -2,6 +2,15 @@
 
 > 本页描述仓库中**已实现的任务流程**，不是通用飞行教程。所有实飞都必须先通过 [[Pre-Flight-Checklist]]，并由具备相应经验的人现场负责。
 
+## 0. 两个任务速览
+
+| 维度 | 任务一 | 任务二 |
+| --- | --- | --- |
+| 核心目标 | 伴飞 + 抛投 | 移动平台动态降落 + 复飞 |
+| 关键节点 | 起飞 → 截获 → 伴飞 → 抛投 → 返航 | 伴飞 → 阶梯下降 → 触地 → 停留 ≥5s → 复飞 → 返航 |
+| 主要入口 | `task1_mission.py` / `task1_flight.py` | `task2_mission.py` / `task2_flight.py` |
+| 参数来源 | `config.json` 的 `task1` 段 | `config.json` 的 `task2` 与视觉相关段 |
+
 ## 1. 启动握手
 
 机载入口是 `competition_2026_d.auto_start`。它先完成共享硬件预检，然后等待地面小车发来的 `CAR_START`：
@@ -90,3 +99,7 @@ sudo systemctl start competition-2026-d-autostart.service
 - 地面站日志：地面站程序目录下的 `logs/`
 
 复盘时至少记录：任务编号、配置哈希、起飞时间、异常阶段、串口/蓝牙告警、T265 是否掉线。
+
+---
+
+上一篇：[[Pre-Flight-Checklist]] · **下一篇：[[Troubleshooting]]**

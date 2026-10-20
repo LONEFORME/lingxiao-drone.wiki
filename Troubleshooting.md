@@ -2,6 +2,12 @@
 
 > 先保证飞机在地面、桨叶已拆除。下列现象与检查项来自 `auto_start.py` 的启动门禁和仓库文档；不要在没有定位原因时反复上电试飞。
 
+## 0. 先看这三件事
+
+1. **第一条报错**：启动门禁失败后，后面的报错往往是连锁反应。
+2. **串口别名与设备**：`/dev/ttyS6`、`/dev/ttyS7`、`/dev/bt_serial`、`/dev/radar`、`/dev/front_cam` 是否都在。
+3. **日志**：机载 `competition_2026_d/logs/`、地面站 `logs/`、`journalctl -u competition-2026-d-autostart.service`。
+
 ## 1. 启动门禁失败
 
 | 现象 | 先检查 | 常见原因 |
@@ -52,3 +58,7 @@ sudo udevadm info -q property -n /dev/ttyUSB0
 | 服务日志 | `journalctl -u competition-2026-d-autostart.service` |
 
 排查时优先看**第一条**报错，不要只看最后一行。机载入口在任一门禁失败后会退出或重启，后面的报错往往是连锁反应。
+
+---
+
+上一篇：[[Flight-Procedures]] · **下一篇：[[FAQ]]**

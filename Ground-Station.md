@@ -6,7 +6,7 @@
 
 - Windows 10/11，或 Ubuntu（N100）
 - Python 3.10 / 3.11
-- PyQt5 / PySide6、pyserial、pandas、openpyxl（以 `requirements.txt` 为准）
+- PySide6、pyserial、openpyxl（以 `requirements.txt` 为准）
 
 正式运行文件：`main.py`、`dcp_protocol.py`、场地图、车辆/无人机图标、`requirements.txt`。程序按 `main.py` 所在目录读取资源，整个文件夹移动后仍可用。
 
@@ -65,3 +65,7 @@ sudo apt install -y libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0 libegl1
 ## 6. 日志
 
 运行日志自动保存在程序目录下的 `logs/`。出现丢帧或显示异常时，先保存日志，再对照 [[Troubleshooting]] 排查串口与蓝牙链路。
+
+---
+
+上一篇：[[Hardware-and-Wiring]] · **下一篇：[[Pre-Flight-Checklist]]**

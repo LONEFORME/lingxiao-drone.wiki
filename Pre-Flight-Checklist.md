@@ -66,3 +66,7 @@
 3. 保存 `competition_2026_d/logs/` 下的飞行日志。
 4. 检查电池温度、电机温度、桨叶与机架。
 5. 如发生异常，记录现象与日志时间，再进入 [[Troubleshooting]]。
+
+---
+
+上一篇：[[Ground-Station]] · **下一篇：[[Flight-Procedures]]**

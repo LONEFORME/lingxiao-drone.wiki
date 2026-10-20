@@ -3,15 +3,33 @@
 > 本 Wiki 是 [lingxiao-drone](https://github.com/LONEFORME/lingxiao-drone) 的**操作向文档**，依据仓库现有文档与代码整理，不是官方手册的替代品。
 > 飞行前必须以匿名凌霄官方手册、飞控固件说明和现场安全规定为准。
 >
+> **安全**：实飞前必须完成 [[Pre-Flight-Checklist]]；仓库没有提供独立的硬件急停开关说明。
+>
 > 本 Wiki 由 AI 协助整理，最后核对：2026-10-20。许可证：[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)（仅限非商业用途）。
 
-## 这是什么
+## 我想…
 
-一套面向全国大学生电子设计竞赛（NUEDC）无人机赛道的空地协同系统。仓库同时收录：
+| 我想… | 去这里 |
+| --- | --- |
+| 把机载软件跑起来 | [[Quick-Start]] |
+| 编译 / 烧录飞控固件 | [[Build-and-Flash]] |
+| 查接线、串口、引脚 | [[Hardware-and-Wiring]] |
+| 安装并使用遥测地面站 | [[Ground-Station]] |
+| 起飞前逐项检查 | [[Pre-Flight-Checklist]] |
+| 看任务一 / 任务二流程 | [[Flight-Procedures]] |
+| 启动门禁、串口、设备报错 | [[Troubleshooting]] |
+| 控制律、IMU 版本、许可证 | [[FAQ]] |
 
-- **官方资料**：匿名凌霄（ANO_LX）官方手册、通信协议 V7、固件基线、Keil 工具链；
-- **自研系统**：2026 省赛 D 题的机载决策、飞控源码、K230 下视视觉、地面小车、PyQt5 地面站与 DCP v1 协议；
-- **参考工程**：2022-HUST、2024-NUEDC-D、UAV-2023 等历年方案，仅作参考。
+## 首次使用推荐顺序
+
+1. [[Quick-Start]] —— 依赖、udev、单元测试、机载启动
+2. [[Build-and-Flash]] —— 飞控固件编译与烧录
+3. [[Hardware-and-Wiring]] —— 接线、串口别名、供电与共地
+4. [[Ground-Station]] —— 只读遥测地面站
+5. [[Pre-Flight-Checklist]] —— 起飞前检查与自动启动门禁
+6. [[Flight-Procedures]] —— 任务一 / 任务二流程
+7. [[Troubleshooting]] —— 常见故障排查
+8. [[FAQ]] —— 控制律、版本、定位方案、许可证
 
 ## 系统一览
 
@@ -23,25 +41,20 @@
 | 空中 | 嘉楠 K230（CyberCAM） | 下视同心圆/十字/AprilTag 靶标识别 |
 | 空中 | 镭神 N10P（可选） | 机载雷达感知 |
 | 地面 | 树莓派 4B + STM32F103 小车 | 8 路灰度循线、里程控速、移动靶平台 |
-| 地面 | Windows PC / N100 | PyQt5 只读遥测地面站 |
-
-## 从这里开始
-
-| 页面 | 内容 |
-| --- | --- |
-| [[Quick-Start]] | 依赖安装、udev、systemd、地面站与 Keil 工程入口 |
-| [[Hardware-and-Wiring]] | 板卡接线、串口别名、供电与共地 |
-| [[Pre-Flight-Checklist]] | 起飞前检查与自动启动门禁 |
-| [[Flight-Procedures]] | 任务一/任务二流程、启动握手与停止 |
-| [[Ground-Station]] | PyQt5 地面站安装、串口与显示逻辑 |
-| [[Troubleshooting]] | 启动门禁失败、串口、T265、K230 等排查 |
-| [[FAQ]] | 控制律、IMU 固件、定位方案、许可证等 |
+| 地面 | Windows PC / N100 | PySide6 只读遥测地面站 |
 
 ## 三条硬约束
 
 1. **控制律不在这个仓库里。** 姿态/位置闭环在匿名 IMU 核固件中，固件不公开；`FcSrc` 只是输入输出主程序。
 2. **IMU 固件 119 版本以上使用新版控制帧**，上位机与飞控固件版本必须协同。
 3. **飞控链路默认 `460800`**（代码 `auto_start.py` 与 `basic/README.md` 为准）；机载 K230、蓝牙透传为 `115200`；地面站 DL-20 链路为 `9600`。改串口前先读 [DCP v1 协议](https://github.com/LONEFORME/lingxiao-drone/blob/main/自研系统/08_协议与规范/communication_protocol.md)。
+
+## 文档约定
+
+- 路径按 2026-10 重构后的编号目录（`01_` ~ `11_`）；旧版 clone 去掉数字前缀。
+- 文档与代码冲突时，**以代码、`config.json` 和实机测试为准**，并在仓库中订正文档。
+- 飞控串口默认 `/dev/ttyS6`，可用 `DRONE_FC_PORT` 覆盖；部分系统镜像的 UART 编号可能不同。
+- 这页只做操作向导，不替代官方手册和现场安全评估。
 
 ## 仓库入口
 
@@ -51,4 +64,6 @@
 - [设计报告（脱敏）](https://github.com/LONEFORME/lingxiao-drone/blob/main/自研系统/10_文档/EDC-2026-D-Report.md)
 - [答辩 FAQ](https://github.com/LONEFORME/lingxiao-drone/blob/main/自研系统/10_文档/competition_faq.md)
 
-> 目录编号（`01_` ~ `11_`）是 2026-10 重构后的结构；如果你 clone 的是旧版，路径中没有数字前缀，按同名目录对应即可。
+---
+
+**开始阅读 → [[Quick-Start]]**
