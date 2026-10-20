@@ -60,6 +60,10 @@
 
 注意：CH8 分支的清零是**一次性**的，`pwm_to_esc` 会被 IMU 的 `0x20` 帧刷新；持续停转依赖 `FC_Lock()` 成功、IMU 回报 `unlock_sta=0` 后 `ESC_Output()` 全量清零。官方 CH5 是输出层每周期强制覆盖，可靠性更高。
 
+## CH8 急停期间，上位机发 task_sta=1 会起飞吗？
+
+**会走解锁/起飞流程。** `User_Task.c` 的 CH8 急停分支在顶部，但不会 `return`；下面的任务启动条件仍检查 `received_data.task_sta == 1`，状态机会调用 `FC_Unlock()` 和 `OneKey_Takeoff()`。这是代码级安全缺口：CH8 急停没有阻止上位机起飞。在修好之前，不要把 CH8 当防误起飞互锁；需要时先断开上位机起飞权限或加硬件 Kill Switch。
+
 ## 官方的“3 次模式 3 返航”手势能用吗？
 
 不能直接依赖。自研 `ANO_LX.c` 的正常模式路径只调用 `LX_Change_Mode(1/2)`；`LX_Change_Mode(3)` 只在失控分支出现，所以 `mod_f[0]==3` 的手势计数在自研固件里不可达。官方当前 `0-FcSource` 的 CH6 模式 3 手势与本机不是同一套逻辑。
