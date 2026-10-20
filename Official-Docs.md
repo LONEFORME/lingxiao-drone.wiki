@@ -57,7 +57,8 @@
 | 行为 | 官方当前 `0-FcSource` | 本地旧官方基线 | 本项目自研 |
 | --- | --- | --- | --- |
 | 模式通道 | `ch_6_aux2`（CH6） | `ch_5_aux1`（CH5） | `ch_5_aux1`（CH5） |
-| CH5 急停 | **有**：`ESC_Output()` 中 `fail_safe==0 && ch_5_aux1 > 1200` 强制电调最低 | 无 | **无**：`ESC_Output()` 没有 CH5 急停分支 |
+| CH5 急停 | **有**：`ESC_Output()` 中 `fail_safe==0 && ch_5_aux1 > 1200` 强制电调最低 | 无 | **无**：CH5 是模式/失控通道 |
+| **任务级急停** | `User_Task.c` 为空函数；无 | **有**：`UserTask_OneKeyCmd()` 在 CH8 >1700 时 `FC_Lock()` + PWM 清零 | **有**：CH8 >1700（含 2000）或 `Attitude_Check()` 时 `FC_Lock()` + PWM 清零 |
 | 模式 3 | CH6 高挡进入 | CH5 高挡进入 | 正常路径不进入；CH5 高挡为模式 2 + `pi_ctrl_mode=1`（程控） |
 | 失控检测 | CH5 `1200–1400` / `1600–1800` | 同左 | 同左（`Drv_BSP.c`） |
 | ESC 解锁 | `ESC_Output(1)` | `ESC_Output(1)` | `ESC_Output(fc_sta.unlock_sta)` |
@@ -65,17 +66,17 @@
 
 关键文件：
 
-- 官方当前：`0-FcSource/FcSrc/ANO_LX.c` 的 `RC_Data_Task()` / `ESC_Output()`，`0-FcSource/DriversBsp/Drv_BSP.c`
-- 本地自研：`自研系统/01_飞控源码/FcSrc/ANO_LX.c`、`DriversBsp/Drv_BSP.c`
+- 官方当前：`0-FcSource/FcSrc/ANO_LX.c` 的 `RC_Data_Task()` / `ESC_Output()`，`0-FcSource/DriversBsp/Drv_BSP.c`，`0-FcSource/FcSrc/User_Task.c`（空函数）
+- 本地自研：`自研系统/01_飞控源码/FcSrc/ANO_LX.c`、`DriversBsp/Drv_BSP.c`、`FcSrc/User_Task.c`、`FcSrc/Ano_Scheduler.c`
 
 **结论：**
 
-- **本机没有 CH5 急停。** 不要把官方 CH5 急停当成保命手段。
+- **本机没有 CH5 急停，但有 CH8 任务级急停。** `UserTask_OneKeyCmd()` 在 CH8（AUX4）>1700（2000 是典型值）或 `Attitude_Check()` 时调用 `FC_Lock()` 并把 PWM 清零；该函数由 `Ano_Scheduler.c` 调度。
+- CH8 急停是**任务层软件急停**：依赖任务调度与 IMU 回报，不是独立硬件 Kill Switch。如需最高可靠性的硬急停，仍建议加独立 Kill Switch。
 - 自研固件的正常 CH5 区间约为：`<1200` 模式 1、`1400–1600` 模式 2、`>1800` 模式 2 + 程控；`1200–1400` 和 `1600–1800` 会被 `Drv_BSP.c` 判为失控。边界值以代码为准，换遥控器后必须实测。
 - 官方“3 次模式 3 返航”手势在自研固件里不可达，不要依赖。
-- 如需急停，建议加独立硬件 Kill Switch，或在确认模式/失控逻辑后移植官方 CH5 急停；不要只改一行就飞。
 
-> **关于“上锁/停桨”**：自研 `LX_FC_State.c` 的内外八手势（`STICKS_UNLOCK_REQ` / `STICKS_LOCK_REQ`）会调用 `FC_Lock()`，上锁保持 300ms；`fc_sta.unlock_sta` 由 IMU 回报，`ESC_Output()` 在锁定后把 PWM 置 0。它**能切断动力**，但属于 **disarm**，不是专用急停：需要手势、依赖 IMU 回报，飞行中触发等于停桨坠落。官方安全页也明确警告飞行中不要打内外八。
+> **关于“上锁/停桨”与“CH8 急停”**：自研 `User_Task.c` 的 `UserTask_OneKeyCmd()` 在 CH8 >1700（含 2000）时调 `FC_Lock()` 并清零 PWM，这是**任务级急停**；内外八上锁（`LX_FC_State.c`，保持 300ms）是 **disarm**。两者都能停桨，但都不是独立硬件 Kill Switch；CH8 急停还依赖任务调度与 IMU 回报。
 
 ## 5. 使用建议
 

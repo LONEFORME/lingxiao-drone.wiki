@@ -43,22 +43,20 @@
 分两种情况：
 
 - **官方当前 `0-FcSource` 固件**：CH5 是紧急停机，`ESC_Output()` 在 `fail_safe==0 && ch_5_aux1 > 1200` 时强制电调最低；模式切换在 CH6。
-- **本项目自研固件**：`RC_Data_Task()` 用 CH5 做模式/失控通道，`ESC_Output()` **没有 CH5 急停分支**，代码中也**没有 CH6 引用**。**本机没有 CH5 急停。**
+- **本项目自研固件**：没有 CH5 急停；任务级急停在 **CH8（AUX4）>1700（含 2000）**：`UserTask_OneKeyCmd()` 调用 `FC_Lock()` 并清零 PWM，`Attitude_Check()` 也会触发。它由 `Ano_Scheduler.c` 调度，依赖 IMU 回报；不是独立硬件 Kill Switch。
 
 飞行前必须确认当前烧录固件的通道映射、手动接管与失控保护方式。不要把 `Ctrl+C` 或 `systemctl stop` 当作飞行中的急停手段。详见 [[Official-Docs]] 与 [[Pre-Flight-Checklist]]。
 
 ## 锁桨算急停吗？
 
-从“切断动力”角度算：自研固件的内外八上锁（`STICKS_LOCK_REQ`，保持 300ms）会调用 `FC_Lock()`，IMU 回报 `unlock_sta=0` 后 `ESC_Output()` 把 PWM 置 0。
+本机有两类“停桨”路径：
 
-但它**不是专用急停**：
+- **CH8 >1700（含 2000）**：`UserTask_OneKeyCmd()` 调 `FC_Lock()` 并清零 PWM，这是任务级急停；
+- **内外八上锁**：`STICKS_LOCK_REQ` 保持 300ms，调 `FC_Lock()`，IMU 回报 `unlock_sta=0` 后 `ESC_Output()` 把 PWM 置 0，这是 disarm。
 
-- 需要摇杆手势，不是独立开关；
-- 依赖 IMU 回报，存在延迟/失败可能；
-- 飞行中触发等于停桨坠落，不是受控迫降或安全迫降；
-- 官方安全页也明确警告飞行中不要打内外八。
+两者都能停桨，但都不是独立硬件 Kill Switch：CH8 依赖任务调度与 IMU 回报，内外八依赖手势与 IMU 回报；飞行中触发都会停桨坠落，不是受控迫降。官方安全页也明确警告飞行中不要打内外八。
 
-不要把内外八当成飞行中的安全急停。真正需要急停，建议加独立硬件 Kill Switch，或移植官方 CH5 急停逻辑并重新验证。
+如果你要的是“独立硬件急停”，需要另加 Kill Switch；现有 CH8 急停属于软件任务层急停。
 
 ## 官方的“3 次模式 3 返航”手势能用吗？
 
